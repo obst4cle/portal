@@ -17,9 +17,9 @@ export const SITE_CONFIG = {
     {
       id: 'blog',
       title: '个人博客',
-      subtitle: 'obstacle.top',
+      subtitle: 'blog.obstacle.top',
       note: '',
-      href: 'https://obstacle.top',
+      href: 'https://blog.obstacle.top',
       external: true,
     },
     {
