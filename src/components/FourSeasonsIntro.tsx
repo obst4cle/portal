@@ -90,23 +90,25 @@ export function FourSeasonsIntro({ onComplete }: FourSeasonsIntroProps) {
   );
 }
 
-const SPECS = [
-  { cols: 6, rows: 4 }, // Spring: 24 Cardistry poker cards (Center)
-  { cols: 6, rows: 4 }, // Summer: 24 Dual-Corner Spiral Sweep (Bottom-Left + Top-Right)
-  { cols: 6, rows: 1 }, // Autumn: 6 GPU-composited Concentric Kaleidoscope Discs
-  { cols: 12, rows: 1 }, // Winter: 12 Radial Fan Wedges
-];
+function getSeasonSpec(seasonIdx: number, isMobile: boolean) {
+  if (seasonIdx === 0 || seasonIdx === 1) {
+    // Portrait phones use 3×5 well-proportioned cards; desktop uses 6×4
+    return isMobile ? { cols: 3, rows: 5 } : { cols: 6, rows: 4 };
+  }
+  if (seasonIdx === 2) return { cols: 6, rows: 1 };
+  return { cols: 12, rows: 1 };
+}
 
 // Outer-to-inner concentric disc diameters in vmax (pure border-radius: 50% -> 100% GPU composited, zero clip-path lag)
 const AUTUMN_DISC_DIAMETERS = [148, 120, 94, 70, 48, 28];
 
 const WINTER_WEDGES = Array.from({ length: 12 }, (_, i) => {
   const step = (Math.PI * 2) / 12;
-  const pad = 0.014; // Tiny angular overlap to eliminate hairline seams
+  const pad = 0.016; // Tiny angular overlap to eliminate hairline seams
   const a1 = i * step - Math.PI / 2 - pad;
   const a2 = (i + 1) * step - Math.PI / 2 + pad;
   const mid = (a1 + a2) / 2;
-  const r = 135;
+  const r = 155; // Extra reach so tall portrait mobile screens have zero corner gaps
   const x1 = (50 + Math.cos(a1) * r).toFixed(2);
   const y1 = (50 + Math.sin(a1) * r).toFixed(2);
   const xm = (50 + Math.cos(mid) * (r * 1.15)).toFixed(2);
@@ -135,7 +137,8 @@ function SeasonSpectacleStage({
   const fullLayerRef = useRef<HTMLDivElement>(null);
   const emblemRef = useRef<HTMLDivElement>(null);
 
-  const spec = SPECS[seasonIdx];
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  const spec = useMemo(() => getSeasonSpec(seasonIdx, isMobile), [seasonIdx, isMobile]);
   const tiles = useMemo(() => {
     const list: { index: number; col: number; row: number; dx: number; dy: number }[] = [];
     for (let r = 0; r < spec.rows; r++) {
@@ -245,8 +248,10 @@ function SeasonSpectacleStage({
       // 1. SUMMER — DUAL-CORNER SPIRAL SWEEP (BOTTOM-LEFT + TOP-RIGHT)
       // =====================================================================
       else if (seasonIdx === 1) {
-        // Split 24 tiles along diagonal into Bottom-Left deck vs Top-Right deck
-        const isBottomLeft = (i: number) => tiles[i].col + (spec.rows - 1 - tiles[i].row) < 4;
+        // Split tiles along diagonal into Bottom-Left deck vs Top-Right deck
+        const diagThreshold = Math.floor((spec.cols + spec.rows - 2) / 2);
+        const isBottomLeft = (i: number) =>
+          tiles[i].col + (spec.rows - 1 - tiles[i].row) <= diagThreshold;
         const cornerOffset = (i: number) => {
           const bl = isBottomLeft(i);
           const targetCol = bl ? 0.35 : spec.cols - 1.35;
@@ -482,7 +487,7 @@ function SeasonSpectacleStage({
                   opacity: 0,
                 }}
               >
-                <div className="pointer-events-none absolute top-1/2 left-1/2 h-[100vh] w-[100vw] -translate-x-1/2 -translate-y-1/2">
+                <div className="pointer-events-none absolute top-1/2 left-1/2 h-[100dvh] w-[100vw] -translate-x-1/2 -translate-y-1/2">
                   <SeasonArtwork season={season} />
                 </div>
               </div>
@@ -520,10 +525,10 @@ function SeasonSpectacleStage({
                 }}
               >
                 <div
-                  className="pointer-events-none absolute h-[100vh] w-[100vw]"
+                  className="pointer-events-none absolute h-[100dvh] w-[100vw]"
                   style={{
                     left: `${-t.col * tileW}vw`,
-                    top: `${-t.row * tileH}vh`,
+                    top: `${-t.row * tileH}dvh`,
                   }}
                 >
                   <SeasonArtwork season={season} />
@@ -561,7 +566,7 @@ function SeasonSpectacleStage({
           <svg
             viewBox="0 0 220 220"
             aria-hidden="true"
-            className="spin-gentle pointer-events-none absolute h-48 w-48 sm:h-56 sm:w-56"
+            className="spin-gentle pointer-events-none absolute h-40 w-40 sm:h-56 sm:w-56"
           >
             <circle
               cx="110"
@@ -585,7 +590,7 @@ function SeasonSpectacleStage({
           </svg>
 
           <span
-            className="relative text-8xl leading-none font-light sm:text-9xl"
+            className="relative text-7xl leading-none font-light sm:text-9xl"
             style={{
               fontFamily: 'var(--font-serif)',
               color: season.palette.ink,

@@ -86,7 +86,7 @@ export function PortalView({ visible }: PortalViewProps) {
 
   return (
     <div
-      className={`paper-texture relative flex h-full w-full items-center justify-center overflow-hidden transition-colors duration-700 ${
+      className={`paper-texture relative flex h-[100dvh] w-full flex-col justify-between overflow-y-auto transition-colors duration-700 lg:flex-row lg:items-center lg:justify-center lg:overflow-hidden ${
         visible ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
       style={{
@@ -112,9 +112,44 @@ export function PortalView({ visible }: PortalViewProps) {
       <SeasonAmbientBg seasonId={seasonId} />
 
       {/* =====================================================
-          CORNER 1 (TOP-LEFT): Rotating Seasonal Seal & Poem Title
+          MOBILE TOP BAR (< lg): Clean non-overlapping header replacing fixed top corners
          ===================================================== */}
-      <div className="group fixed top-6 left-6 z-30 flex items-center gap-3 select-none sm:top-8 sm:left-10">
+      <header className="relative z-30 flex w-full items-center justify-between px-5 pt-5 pb-2 select-none lg:hidden">
+        <div className="flex items-center gap-2.5">
+          <div
+            className="flex h-8 w-8 items-center justify-center rounded-full border"
+            style={{
+              borderColor: season.palette.border,
+              background: 'rgba(255, 255, 255, 0.78)',
+            }}
+          >
+            <span
+              className="text-xs font-medium"
+              style={{ fontFamily: 'var(--font-serif)', color: season.palette.accent }}
+            >
+              {season.kanji}
+            </span>
+          </div>
+          <span
+            className="text-xs tracking-[0.14em]"
+            style={{ fontFamily: 'var(--font-serif)', color: season.palette.inkMuted }}
+          >
+            {season.author} ·《{season.poemTitle}》
+          </span>
+        </div>
+
+        <span
+          className="text-xs tracking-[0.16em]"
+          style={{ fontFamily: 'var(--font-display)', color: season.palette.inkMuted }}
+        >
+          {timeInfo.clock} · {timeInfo.shichen}
+        </span>
+      </header>
+
+      {/* =====================================================
+          DESKTOP CORNER 1 (TOP-LEFT): Rotating Seasonal Seal & Poem Title
+         ===================================================== */}
+      <div className="group fixed top-8 left-10 z-30 hidden items-center gap-3 select-none lg:flex">
         <div
           className="relative flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-500 group-hover:rotate-90"
           style={{
@@ -146,9 +181,9 @@ export function PortalView({ visible }: PortalViewProps) {
       </div>
 
       {/* =====================================================
-          CORNER 2 (TOP-RIGHT): Minimal Sundial / Live Time Hover
+          DESKTOP CORNER 2 (TOP-RIGHT): Minimal Sundial / Live Time Hover
          ===================================================== */}
-      <div className="group fixed top-6 right-6 z-30 flex items-center gap-3 select-none sm:top-8 sm:right-10">
+      <div className="group fixed top-8 right-10 z-30 hidden items-center gap-3 select-none lg:flex">
         <div className="flex flex-col items-end">
           <span
             className="text-xs tracking-[0.18em]"
@@ -195,9 +230,9 @@ export function PortalView({ visible }: PortalViewProps) {
       </div>
 
       {/* =====================================================
-          CORNER 3 (BOTTOM-LEFT): Paper Curl + Four Seasons Switcher
+          DESKTOP CORNER 3 (BOTTOM-LEFT): Paper Curl + Four Seasons Switcher
          ===================================================== */}
-      <div className="group fixed bottom-6 left-6 z-30 flex items-center gap-2.5 sm:bottom-8 sm:left-10">
+      <div className="group fixed bottom-8 left-10 z-30 hidden items-center gap-2.5 lg:flex">
         <div
           className="paper-curl relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-tr-xl border"
           style={{
@@ -248,13 +283,13 @@ export function PortalView({ visible }: PortalViewProps) {
       </div>
 
       {/* =====================================================
-          CORNER 4 (BOTTOM-RIGHT): Rotating Square Seal -> Blog
+          DESKTOP CORNER 4 (BOTTOM-RIGHT): Rotating Square Seal -> Blog
          ===================================================== */}
       <a
         href={SITE_CONFIG.links[0].href}
         target="_blank"
         rel="noopener noreferrer"
-        className="group fixed right-6 bottom-6 z-30 flex items-center gap-3 sm:right-10 sm:bottom-8"
+        className="group fixed right-10 bottom-8 z-30 hidden items-center gap-3 lg:flex"
       >
         <span
           className="max-w-0 overflow-hidden text-xs tracking-[0.22em] whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[96px] group-hover:opacity-100"
@@ -282,10 +317,10 @@ export function PortalView({ visible }: PortalViewProps) {
       {/* =====================================================
           CENTER EDITORIAL GALLERY & NAVIGATION
          ===================================================== */}
-      <main className="relative z-20 mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-10 px-8 sm:px-14 lg:grid-cols-12 lg:gap-12">
+      <main className="relative z-20 mx-auto my-auto grid w-full max-w-5xl grid-cols-1 items-center gap-8 px-6 py-4 sm:px-12 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-0">
         {/* Left column: Refined Identity + 3 Paper-Folio Navigation Cards */}
         <div className="lg:col-span-7">
-          <div data-portal-reveal className="mb-8">
+          <div data-portal-reveal className="mb-6 lg:mb-8">
             <div className="flex items-center gap-3">
               <span
                 className="h-px w-8 transition-colors duration-500"
@@ -300,29 +335,29 @@ export function PortalView({ visible }: PortalViewProps) {
             </div>
 
             <h1
-              className="mt-3 text-5xl font-normal tracking-[0.1em] sm:text-6xl"
+              className="mt-2.5 text-4xl font-normal tracking-[0.1em] sm:text-5xl lg:mt-3 lg:text-6xl"
               style={{ fontFamily: 'var(--font-display)', color: season.palette.ink }}
             >
               {SITE_CONFIG.brand}
             </h1>
 
             <p
-              className="mt-3 text-lg italic tracking-[0.05em]"
+              className="mt-2 text-base italic tracking-[0.05em] sm:text-lg lg:mt-3"
               style={{ fontFamily: 'var(--font-display)', color: season.palette.accent }}
             >
               {SITE_CONFIG.tagline}
             </p>
 
             <p
-              className="mt-2 text-xs tracking-[0.22em]"
+              className="mt-1.5 text-xs tracking-[0.22em] lg:mt-2"
               style={{ fontFamily: 'var(--font-serif)', color: season.palette.inkMuted }}
             >
               {SITE_CONFIG.description}
             </p>
           </div>
 
-          {/* 3 Tactile Navigation Folios */}
-          <nav aria-label="主要入口" className="stage-3d grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {/* 3 Tactile Navigation Folios (compact horizontal rows on mobile, vertical folio cards on sm+/desktop) */}
+          <nav aria-label="主要入口" className="stage-3d grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             {SITE_CONFIG.links.map((link) => {
               const Icon =
                 link.id === 'blog'
@@ -340,7 +375,7 @@ export function PortalView({ visible }: PortalViewProps) {
                   target={link.external ? '_blank' : undefined}
                   rel={link.external ? 'noopener noreferrer' : undefined}
                   onClick={link.copyText ? (e) => handleCopy(e, link) : undefined}
-                  className="editorial-card group relative flex flex-col justify-between overflow-hidden rounded-sm border p-5"
+                  className="editorial-card group relative flex flex-row items-center justify-between gap-3 overflow-hidden rounded-sm border px-4 py-3.5 sm:flex-col sm:items-stretch sm:justify-between sm:p-5"
                   style={{
                     background: 'rgba(255, 255, 255, 0.8)',
                     borderColor: season.palette.border,
@@ -377,7 +412,8 @@ export function PortalView({ visible }: PortalViewProps) {
                     style={{ background: season.palette.accent }}
                   />
 
-                  <div className="flex items-center justify-between">
+                  {/* Left on mobile / Top row on desktop */}
+                  <div className="flex shrink-0 items-center justify-between">
                     <span
                       className="flex h-9 w-9 items-center justify-center rounded-full border transition-transform duration-500 group-hover:rotate-12"
                       style={{
@@ -389,12 +425,59 @@ export function PortalView({ visible }: PortalViewProps) {
                       <Icon className="h-4 w-4" />
                     </span>
 
+                    <div className="hidden sm:block">
+                      {link.copyText ? (
+                        <button
+                          type="button"
+                          onClick={(e) => handleCopy(e, link)}
+                          aria-label="复制邮箱"
+                          className="flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition-colors"
+                          style={{
+                            borderColor: season.palette.border,
+                            color: isCopied ? season.palette.accent : season.palette.inkMuted,
+                          }}
+                        >
+                          {isCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                          <span>{isCopied ? '已复制' : '复制'}</span>
+                        </button>
+                      ) : (
+                        <ArrowUpRight
+                          className="h-4 w-4 opacity-50 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:rotate-45 group-hover:opacity-100"
+                          style={{ color: season.palette.accent }}
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Center text */}
+                  <div className="min-w-0 flex-1 sm:mt-7">
+                    <h2
+                      className="text-sm font-medium tracking-wider sm:text-base"
+                      style={{ fontFamily: 'var(--font-serif)', color: season.palette.ink }}
+                    >
+                      {link.title}
+                    </h2>
+                    <p
+                      className="mt-0.5 break-all text-[11.5px] leading-snug sm:mt-1"
+                      style={{ color: season.palette.accent }}
+                    >
+                      {link.subtitle}
+                    </p>
+                    {link.note && (
+                      <p
+                        className="mt-2 hidden text-[11px] leading-relaxed sm:block"
+                        style={{ color: season.palette.inkMuted }}
+                      >
+                        {link.note}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Right action cue on mobile only */}
+                  <div className="shrink-0 sm:hidden">
                     {link.copyText ? (
-                      <button
-                        type="button"
-                        onClick={(e) => handleCopy(e, link)}
-                        aria-label="复制邮箱"
-                        className="flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition-colors"
+                      <span
+                        className="flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px]"
                         style={{
                           borderColor: season.palette.border,
                           color: isCopied ? season.palette.accent : season.palette.inkMuted,
@@ -402,35 +485,12 @@ export function PortalView({ visible }: PortalViewProps) {
                       >
                         {isCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                         <span>{isCopied ? '已复制' : '复制'}</span>
-                      </button>
+                      </span>
                     ) : (
                       <ArrowUpRight
-                        className="h-4 w-4 opacity-50 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:rotate-45 group-hover:opacity-100"
+                        className="h-4 w-4 opacity-60"
                         style={{ color: season.palette.accent }}
                       />
-                    )}
-                  </div>
-
-                  <div className="mt-7">
-                    <h2
-                      className="text-base font-medium tracking-wider"
-                      style={{ fontFamily: 'var(--font-serif)', color: season.palette.ink }}
-                    >
-                      {link.title}
-                    </h2>
-                    <p
-                      className="mt-1 break-all text-[11.5px] leading-snug"
-                      style={{ color: season.palette.accent }}
-                    >
-                      {link.subtitle}
-                    </p>
-                    {link.note && (
-                      <p
-                        className="mt-2.5 text-[11px] leading-relaxed"
-                        style={{ color: season.palette.inkMuted }}
-                      >
-                        {link.note}
-                      </p>
                     )}
                   </div>
                 </a>
@@ -517,6 +577,54 @@ export function PortalView({ visible }: PortalViewProps) {
           </div>
         </div>
       </main>
+
+      {/* =====================================================
+          MOBILE BOTTOM BAR (< lg): Direct Tap Season Switcher + Blog Seal
+         ===================================================== */}
+      <footer className="relative z-30 flex w-full items-center justify-between px-5 pt-2 pb-6 lg:hidden">
+        <div
+          className="flex items-center gap-1 rounded-full border p-1 backdrop-blur-sm"
+          style={{
+            background: 'rgba(255, 255, 255, 0.82)',
+            borderColor: season.palette.border,
+          }}
+        >
+          {SEASONS.map((s) => {
+            const active = s.id === seasonId;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => handleSelectSeason(s.id)}
+                className="cursor-pointer rounded-full px-3 py-1 text-xs transition-all duration-300"
+                style={{
+                  fontFamily: 'var(--font-serif)',
+                  background: active ? s.palette.accent : 'transparent',
+                  color: active ? '#FFFFFF' : season.palette.inkMuted,
+                }}
+              >
+                {s.kanji}
+              </button>
+            );
+          })}
+        </div>
+
+        <a
+          href={SITE_CONFIG.links[0].href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs backdrop-blur-sm"
+          style={{
+            fontFamily: 'var(--font-serif)',
+            background: 'rgba(255, 255, 255, 0.82)',
+            borderColor: season.palette.border,
+            color: season.palette.accent,
+          }}
+        >
+          <span>赴博客</span>
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </a>
+      </footer>
     </div>
   );
 }
