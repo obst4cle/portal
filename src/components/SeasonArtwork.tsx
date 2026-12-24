@@ -20,6 +20,8 @@ export function SeasonArtwork({ season, className = '' }: SeasonArtworkProps) {
       <img
         src={season.artworkUrl}
         alt={`${season.kanji} · ${season.poemTitle}`}
+        loading="eager"
+        decoding="sync"
         onError={() => setImgFailed(true)}
         className={`h-full w-full object-cover ${className}`}
       />

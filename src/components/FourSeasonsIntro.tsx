@@ -14,9 +14,41 @@ interface FourSeasonsIntroProps {
  *   2. 秋 (Autumn) — 8 Concentric Kaleidoscope Discs: Counter-Rotating Aperture Lock -> Hold -> Opposing Vortex Twist Close
  *   3. 冬 (Winter) — 12 Radial Silk-Fan Wedges: 360° Iris Unfold -> Hold -> 12-Petal Radial Aperture Bloom into Portal
  */
+function preloadAndDecode(url?: string): Promise<void> {
+  if (!url) return Promise.resolve();
+  return new Promise((resolve) => {
+    const img = new Image();
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    const timer = window.setTimeout(done, 4500);
+    img.onload = () => {
+      if (img.decode) {
+        img.decode().catch(() => {}).finally(() => {
+          window.clearTimeout(timer);
+          done();
+        });
+      } else {
+        window.clearTimeout(timer);
+        done();
+      }
+    };
+    img.onerror = () => {
+      window.clearTimeout(timer);
+      done();
+    };
+    img.src = url;
+  });
+}
+
 export function FourSeasonsIntro({ onComplete }: FourSeasonsIntroProps) {
   const [seasonIdx, setSeasonIdx] = useState(0);
+  const [stageReady, setStageReady] = useState(false);
   const completedRef = useRef(false);
+  const preloadPromisesRef = useRef<Promise<void>[]>([]);
 
   const finish = () => {
     if (completedRef.current) return;
@@ -25,25 +57,34 @@ export function FourSeasonsIntro({ onComplete }: FourSeasonsIntroProps) {
   };
 
   useEffect(() => {
-    // Preload & eagerly decode all 4 season images into GPU memory during Spring so Summer/Autumn/Winter never stutter
-    for (const s of SEASONS) {
-      if (s.artworkUrl) {
-        const img = new Image();
-        img.src = s.artworkUrl;
-        img.decode?.().catch(() => {});
-      }
-    }
+    // Eagerly preload & decode all 4 WebP paintings in parallel, and gate Spring on its own decode completion
+    const promises = SEASONS.map((s) => preloadAndDecode(s.artworkUrl));
+    preloadPromisesRef.current = promises;
+
+    let cancelled = false;
+    promises[0].then(() => {
+      if (!cancelled) setStageReady(true);
+    });
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') finish();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   const handleStageDone = () => {
-    if (seasonIdx < SEASONS.length - 1) {
-      setSeasonIdx((prev) => prev + 1);
+    const nextIdx = seasonIdx + 1;
+    if (nextIdx < SEASONS.length) {
+      const nextPromise = preloadPromisesRef.current[nextIdx];
+      if (nextPromise) {
+        nextPromise.then(() => setSeasonIdx(nextIdx));
+      } else {
+        setSeasonIdx(nextIdx);
+      }
     } else {
       finish();
     }
@@ -53,12 +94,23 @@ export function FourSeasonsIntro({ onComplete }: FourSeasonsIntroProps) {
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden select-none">
-      <SeasonSpectacleStage
-        key={activeSeason.id}
-        season={activeSeason}
-        seasonIdx={seasonIdx}
-        onDone={handleStageDone}
-      />
+      {stageReady ? (
+        <SeasonSpectacleStage
+          key={activeSeason.id}
+          season={activeSeason}
+          seasonIdx={seasonIdx}
+          onDone={handleStageDone}
+        />
+      ) : (
+        /* Instant warm rice-paper backdrop while spring.webp finishes decoding (<150ms on typical networks) */
+        <div className="flex h-full w-full items-center justify-center bg-[#EAE3D6]">
+          <span
+            aria-hidden="true"
+            className="h-2.5 w-2.5 animate-pulse rounded-full"
+            style={{ background: activeSeason.palette.accent, opacity: 0.55 }}
+          />
+        </div>
+      )}
 
       {/* Refined Neo-Chinese Ink-Line Skip (No Chunky Pill) */}
       <div className="fixed right-8 bottom-7 z-40 sm:right-12 sm:bottom-9">

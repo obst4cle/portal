@@ -28,7 +28,7 @@ export const SEASONS: SeasonData[] = [
     poemTitle: '望江南·超然台作',
     author: '苏轼',
     lines: ['休对故人思故国', '且将新火试新茶', '诗酒趁年华'],
-    artworkUrl: './seasons/spring.jpg',
+    artworkUrl: './seasons/spring.webp',
     palette: {
       paper: '#F6F8F2',
       paperSoft: '#EDF2E6',
@@ -46,7 +46,7 @@ export const SEASONS: SeasonData[] = [
     poemTitle: '山亭夏日',
     author: '高骈',
     lines: ['水晶帘动微风起', '满架蔷薇一院香'],
-    artworkUrl: './seasons/summer.jpg',
+    artworkUrl: './seasons/summer.webp',
     palette: {
       paper: '#FDF8F4',
       paperSoft: '#F6ECE4',
@@ -64,7 +64,7 @@ export const SEASONS: SeasonData[] = [
     poemTitle: '山行',
     author: '杜牧',
     lines: ['停车坐爱枫林晚', '霜叶红于二月花'],
-    artworkUrl: './seasons/autumn.jpg',
+    artworkUrl: './seasons/autumn.webp',
     palette: {
       paper: '#FCF6EE',
       paperSoft: '#F5E8D8',
@@ -82,7 +82,7 @@ export const SEASONS: SeasonData[] = [
     poemTitle: '山园小梅·其一',
     author: '林逋',
     lines: ['疏影横斜水清浅', '暗香浮动月黄昏'],
-    artworkUrl: './seasons/winter.jpg',
+    artworkUrl: './seasons/winter.webp',
     palette: {
       paper: '#F5F7F9',
       paperSoft: '#EAEFF4',
